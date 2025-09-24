@@ -2,32 +2,21 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import { initialState, makeMove, type GameState } from './tictactoe.ts'
+import { type GameState } from './tictactoe.ts'
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiMakeMove, getGame } from './api.ts'
 
-export default function Game() {
-    async function getGame(): GameState {
-        const res = await fetch("/game")
-        return await res.json()
-    }
-    async function makeMove(params: { row: number, col: number }) {
-        const res = await fetch("/move", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(params)
-        })
-        return await res.json()
-    }
+export default function Game({ selectedId }: { selectedId: string }) {
     const queryClient = useQueryClient()
-    // Queries
-    const { isPending, error, data } = useQuery({ queryKey: ['game'], queryFn: getGame })
+    const { isPending, error, data } = useQuery({ queryKey: ['game'], queryFn: () => getGame(selectedId) })
     const state = data as GameState
 
-    // Mutations
+    async function mutationMakeMove(args: { row: number, col: number, id: string }) {
+        return apiMakeMove(args.id, args.row, args.col)
+    }
+
     const mutation = useMutation({
-        mutationFn: makeMove,
+        mutationFn: mutationMakeMove,
         onSuccess: () => {
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: ['game'] })
@@ -35,7 +24,7 @@ export default function Game() {
     })
 
     function cellClick(row: number, col: number) {
-        mutation.mutate({ row: row, col: col })
+        mutation.mutate({ id: selectedId, row: row, col: col })
     }
 
     function Cell(props: { row: number, col: number }) {

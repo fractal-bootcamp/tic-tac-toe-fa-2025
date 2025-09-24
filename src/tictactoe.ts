@@ -4,15 +4,19 @@ export type GameState = {
     board: Cell[][],
     currentPlayer: Player
     winner: Player | undefined
+    id: string,
 }
 
-export const initialState: GameState = {
-    board: [
-        [undefined, undefined, undefined],
-        [undefined, undefined, undefined],
-        [undefined, undefined, undefined]],
-    currentPlayer: "X",
-    winner: undefined,
+export function createGame(): GameState {
+    return {
+        id: crypto.randomUUID(),
+        board: [
+            [undefined, undefined, undefined],
+            [undefined, undefined, undefined],
+            [undefined, undefined, undefined]],
+        currentPlayer: "X",
+        winner: undefined,
+    }
 }
 
 export function makeMove(state: GameState, moveX: number, moveY: number): GameState {
