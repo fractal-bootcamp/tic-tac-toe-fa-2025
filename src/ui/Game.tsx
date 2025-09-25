@@ -2,9 +2,9 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import { type GameState } from './tictactoe.ts'
+import { type GameState } from '../tictactoe.ts'
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiMakeMove, getGame } from './api.ts'
+import { apiMakeMove, getGame } from '../api.ts'
 
 export default function Game({ selectedId }: { selectedId: string }) {
     const queryClient = useQueryClient()
@@ -43,7 +43,7 @@ export default function Game({ selectedId }: { selectedId: string }) {
         return (
             <>
                 <div className='flex flex-col gap-4'>
-                    {state.winner === undefined ? "" : <div>Winner! {state.winner}</div>}
+                    {state.winner ? <div>Winner! {state.winner}</div> : ""}
                     <div className="flex flex-row gap-4">
                         <Cell row={0} col={0}></Cell>
                         <Cell row={0} col={1}></Cell>
