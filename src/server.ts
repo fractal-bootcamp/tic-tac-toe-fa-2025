@@ -1,38 +1,34 @@
 import express from "express";
 import ViteExpress from "vite-express";
 import { createGame, initialState, makeMove, type GameState } from "./tictactoe";
+import * as db from "./db/db";
 
 const app = express();
 app.use(express.json())
-
-let games = new Map<string, GameState>()
 
 type MoveRequest = {
     row: number,
     col: number
 }
 
-app.get("/game/:id", (req, res) => {
-    const gameState = games.get(req.params.id)
+app.get("/game/:id", async (req, res) => {
+    const gameState = await db.getGame(req.params.id)
     res.json(gameState)
 });
-app.get("/games", (req, res) => {
-    res.json([...games.keys()])
+app.get("/games", async (req, res) => {
+    const ids = await db.listGames()
+    res.json(ids)
 })
-app.post("/create", (req, res) => {
+app.post("/create", async (req, res) => {
     const newGame = createGame()
-    games.set(newGame.id, newGame)
+    await db.insertGame(newGame)
     res.json(newGame)
 })
-app.post("/move/:id", (req, res) => {
+app.post("/move/:id", async (req, res) => {
     const moveReq = req.body as MoveRequest
-    const gameState = games.get(req.params.id)
-    if (!gameState) {
-        res.status(404)
-        return
-    }
+    const gameState = await db.getGame(req.params.id)
     const newGameState = makeMove(gameState, moveReq.row, moveReq.col)
-    games.set(gameState.id, newGameState)
+    await db.updateGame(newGameState)
     res.json(newGameState)
 })
 

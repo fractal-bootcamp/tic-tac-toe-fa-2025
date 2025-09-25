@@ -2,10 +2,10 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import { makeMove, type GameState } from './tictactoe.ts'
+import { makeMove, type GameState } from '../tictactoe.ts'
 import { QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query'
 import Game from './Game.tsx'
-import { createGame, listGames } from './api.ts'
+import { createGame, listGames } from '../api.ts'
 
 // Create a client
 const queryClient = new QueryClient()
